@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#101611" />
+  <title>FRONTLINE // Command</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="scene"></canvas>
+    <div class="grain"></div>
+    <div class="vignette"></div>
+
+    <section id="main-menu" class="menu-screen">
+      <div class="menu-top"><div class="brand-mark"><span class="brand-icon">F</span><div><b>FRONTLINE</b><small>TACTICAL COMMAND SYSTEMS</small></div></div><div class="menu-status"><i></i> OPERATIONAL // 04:32:18Z</div></div>
+      <div class="menu-content">
+        <div class="eyebrow"><span>SECTOR 07 / LEVANT THEATRE</span><span class="line"></span><span>TACTICAL SIMULATION</span></div>
+        <h1>THE<br><em>LONG</em> WATCH<span class="title-dot">.</span></h1>
+        <p class="menu-intro">A contested frontier. Three forces. One objective:<br>hold the ground that matters.</p>
+        <div class="menu-selection">
+          <div class="selection-group"><label>DEPLOYMENT FORCE</label><div class="faction-options">
+            <button class="faction-card active" data-faction="nato"><span class="faction-sigil">✦</span><b>NATO</b><small>EXPEDITIONARY GROUP</small><span class="faction-bar"></span></button>
+            <button class="faction-card" data-faction="middleeast"><span class="faction-sigil">◈</span><b>LEVANT</b><small>REGIONAL DEFENCE</small><span class="faction-bar"></span></button>
+            <button class="faction-card" data-faction="rebels"><span class="faction-sigil">⌁</span><b>RESISTANCE</b><small>IRREGULAR NETWORK</small><span class="faction-bar"></span></button>
+          </div></div>
+          <div class="selection-group map-select"><label>AREA OF OPERATIONS</label><div class="map-options">
+            <button class="map-card active" data-map="desert"><span class="map-thumb desert-thumb"></span><span><b>ARID FRONT</b><small>Desert / Open sightlines</small></span><i>01</i></button>
+            <button class="map-card" data-map="coast"><span class="map-thumb coast-thumb"></span><span><b>BLUE SHORE</b><small>Coastal / Broken terrain</small></span><i>02</i></button>
+            <button class="map-card" data-map="jungle"><span class="map-thumb jungle-thumb"></span><span><b>GREEN ZONE</b><small>Jungle / Dense cover</small></span><i>03</i></button>
+          </div></div>
+        </div>
+        <div class="menu-actions"><button id="deploy-btn" class="primary-btn"><span>DEPLOY TO THEATRE</span><b>↗</b></button><span class="controls-hint">WASD / EDGE SCROLL <i>·</i> LEFT CLICK SELECT <i>·</i> RIGHT CLICK ORDERS</span></div>
+      </div>
+      <div class="menu-footer"><span>FRONTLINE // FIELD BUILD 0.9.4</span><span>SIMULATED CONFLICT // ALL UNITS FICTIONAL</span><span>© 2025 TACTICAL SYSTEMS</span></div>
+    </section>
+
+    <section id="game-ui" class="hidden">
+      <header class="topbar">
+        <div class="brand-mini"><span>F</span><div><b>FRONTLINE</b><small>COMMAND</small></div></div>
+        <div class="mission-info"><span class="mission-label">OPERATION</span><b id="operation-name">SAND VIGIL</b><span class="mission-separator"></span><span class="mission-objective"><i></i> SECURE THE SECTOR</span></div>
+        <div class="resource-strip"><div><span class="resource-icon">◆</span><b id="resource-count">720</b><small>SUPPLY</small></div><div><span class="resource-icon personnel">♟</span><b id="troop-count">12</b><small>PERSONNEL</small></div><div><span class="resource-icon clock">◷</span><b id="game-clock">00:00</b><small>ELAPSED</small></div></div>
+        <div class="top-actions"><button id="pause-btn" title="Pause (P)">Ⅱ</button><button id="menu-btn" title="Return to menu">⌂</button></div>
+      </header>
+      <div class="objective-banner"><span class="objective-mark">◆</span><div><b>SECURE THE SECTOR</b><small>Capture and hold the central relay site</small></div><span class="objective-progress"><i></i><i></i><i></i></span></div>
+      <div class="toast" id="toast"></div>
+      <div class="right-panel">
+        <div class="panel-heading"><span>TACTICAL MAP</span><small>LIVE FEED</small></div>
+        <div class="minimap-wrap"><canvas id="minimap" width="220" height="155"></canvas><span class="map-north">N ↑</span></div>
+        <div class="sector-row"><span>AREA OF OPS</span><b id="map-name">ARID FRONT</b></div>
+        <div class="sector-row"><span>THREAT LEVEL</span><b class="threat">ELEVATED <i>◆◆◇</i></b></div>
+        <div class="panel-divider"></div>
+        <div class="panel-heading"><span>FORCE COMPOSITION</span><small id="force-count">12 ACTIVE</small></div>
+        <div class="force-list" id="force-list"></div>
+      </div>
+      <div class="bottom-hud">
+        <div class="selection-panel" id="selection-panel"><div class="selection-placeholder"><span>⌖</span><div><b>NO UNIT SELECTED</b><small>Select a unit or drag to group</small></div></div></div>
+        <div class="command-panel">
+          <div class="command-title"><span>COMMAND DECK</span><small>BUILD / DEPLOY</small></div>
+          <div class="command-grid" id="command-grid"></div>
+        </div>
+      </div>
+      <div class="control-tip"><span>RMB</span> MOVE / ATTACK <i>·</i> <span>Q</span> QUICK BUILD <i>·</i> <span>SPACE</span> HOME</div>
+      <div id="build-cursor" class="build-cursor hidden">PLACE STRUCTURE <span>ESC CANCEL</span></div>
+      <div id="pause-overlay" class="pause-overlay hidden"><div>SIMULATION PAUSED</div><button id="resume-btn" class="primary-btn">RESUME OPERATION <b>↗</b></button></div>
+      <div id="end-overlay" class="pause-overlay hidden"><div id="end-title">SECTOR SECURED</div><p id="end-subtitle">Your force controls the relay.</p><button id="again-btn" class="primary-btn">DEPLOY AGAIN <b>↗</b></button></div>
+    </section>
+    <div id="selection-box"></div>
+    <div class="loading-screen" id="loading-screen"><div class="load-mark">F</div><span>INITIALIZING BATTLESPACE</span><div class="load-track"><i></i></div></div>
+  </div>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
